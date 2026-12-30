@@ -424,10 +424,12 @@ class Adafruit_BME680:
         self._humidity_calibration = [coeff[x] for x in [17, 16, 18, 19, 20, 21, 22]]
         self._gas_calibration = [coeff[x] for x in [25, 24, 26]]
 
-        # flip around H1 & H2
+        # H1 is 0xE3 << 4 | 0xE2<3:0>, H2 is 0xE1 << 4 | 0xE2<7:4>
+        h1_lsb = self._humidity_calibration[0] % 256  # 0xE2
         self._humidity_calibration[1] *= 16
-        self._humidity_calibration[1] += self._humidity_calibration[0] % 16
-        self._humidity_calibration[0] /= 16
+        self._humidity_calibration[1] += h1_lsb // 16
+        self._humidity_calibration[0] = (self._humidity_calibration[0] // 256) * 16
+        self._humidity_calibration[0] += h1_lsb % 16
 
         self._heat_range = (self._read_byte(0x02) & 0x30) / 16
         self._heat_val = self._read_byte(0x00)
