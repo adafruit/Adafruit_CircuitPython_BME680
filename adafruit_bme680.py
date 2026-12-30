@@ -430,7 +430,7 @@ class Adafruit_BME680:
         self._humidity_calibration[0] /= 16
 
         self._heat_range = (self._read_byte(0x02) & 0x30) / 16
-        self._heat_val = self._read_byte(0x00)
+        self._heat_val = struct.unpack("b", self._read(0x00, 1))[0]  # signed
         self._sw_err = (self._read_byte(0x04) & 0xF0) / 16
 
     def _read_byte(self, register: int) -> int:
